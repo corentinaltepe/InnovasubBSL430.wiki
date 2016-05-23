@@ -1,8 +1,10 @@
 **InnovasubBSL430** is a C# library for field firmware update on MSP430 devices via USB. It is NOT a C# wrapper for TI's C++ BSL430 library. It is rather written from zero, employing the excellent [HidLibrary](https://github.com/mikeobrien/HidLibrary) by [mikeobrien](https://github.com/mikeobrien).
 
+All contributions are welcome!
+
 In order to run a firmware update:
 
-1. Ensure that the flash BSL of the MSP430 is running and that the device is connected to the computer with a USB cable.
+1. Ensure the flash BSL of the MSP430 is running and the device is connected to the computer with a USB cable.
 2. Run the following code:
 
 ```
