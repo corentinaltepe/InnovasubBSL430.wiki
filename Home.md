@@ -7,6 +7,12 @@ In order to run a firmware update:
 
 ```
 // Considering BSL already enumerated - attempt connection
+FirmwareUpdater firmwareUpdater = new FirmwareUpdater(File.ReadAllText(txBxFirmwareUpdate.Text), true);
+```
+The code will poll for a USB device corresponding to the BSL (vid:0x2047; pid:0x0200) and then automatically initiate the firmware update.
+
+```
+// Considering BSL already enumerated - attempt connection
 FirmwareUpdater firmwareUpdater = new FirmwareUpdater(File.ReadAllText(txBxFirmwareUpdate.Text), false);
 
 // Leave some time for the connection to establish
