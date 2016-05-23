@@ -9,46 +9,50 @@ In order to run a firmware update:
 // Considering BSL already enumerated - attempt connection
 FirmwareUpdater firmwareUpdater = new FirmwareUpdater(File.ReadAllText(txBxFirmwareUpdate.Text), true);
 ```
-The code will poll for a USB device corresponding to the BSL (vid:0x2047; pid:0x0200) and then automatically initiate the firmware update.
+The code will poll in background for a USB device corresponding to the BSL (vid:0x2047; pid:0x0200) and then automatically initiate the firmware update.
 
+If you need to integrate InnovasubBSL430 in your UI, you're advised to use a background worker:
 ```
-// Considering BSL already enumerated - attempt connection
-FirmwareUpdater firmwareUpdater = new FirmwareUpdater(File.ReadAllText(txBxFirmwareUpdate.Text), false);
-
-// Leave some time for the connection to establish
-Thread.Sleep(1000);
-
-if (firmwareUpdater.Connected)
+private void FirmwareWorker_DoWork(object sender, DoWorkEventArgs e)
 {
-	// Start updating
-	firmwareUpdater.startFirmwareUpdate();
+	// Considering BSL already enumerated - attempt connection
+	FirmwareUpdater firmwareUpdater = new FirmwareUpdater(File.ReadAllText(txBxFirmwareUpdate.Text), false);
 
-	// Wait for update to complete (or canceled)
-	while (firmwareUpdater.Status == FirmwareUpdater.CONNECTED ||
-		  firmwareUpdater.Status == FirmwareUpdater.SENDINGDATA)
-	{
-		firmwareWorker.ReportProgress((int)(firmwareUpdater.Percentage * 100.0));
+	// Leave some time for the connection to establish
+	Thread.Sleep(1000);
 
-		Thread.Sleep(1000);
-	}
+	if (firmwareUpdater.Connected)
+	{
+		// Start updating
+		firmwareUpdater.startFirmwareUpdate();
 
-	// End of update - Handle errors if any
-	if(firmwareUpdater.Status == FirmwareUpdater.COMPLETE)
-	{
-		// Firmware update has worked properly
-	}
-	else if (firmwareUpdater.Status == FirmwareUpdater.CANCELED)
-	{
-		// Update was canceled
+		// Wait for update to complete (or canceled)
+		while (firmwareUpdater.Status == FirmwareUpdater.CONNECTED ||
+			  firmwareUpdater.Status == FirmwareUpdater.SENDINGDATA)
+		{
+			// Report the progress to the UI
+			firmwareWorker.ReportProgress((int)(firmwareUpdater.Percentage * 100.0));
+
+			Thread.Sleep(1000);
+		}
+
+		// End of update - Handle errors if any
+		if(firmwareUpdater.Status == FirmwareUpdater.COMPLETE)
+		{
+			// Firmware update has worked properly
+		}
+		else if (firmwareUpdater.Status == FirmwareUpdater.CANCELED)
+		{
+			// Update was canceled
+		}
+		else
+		{
+			// Other issues
+		}
 	}
 	else
 	{
-		// Other issues
+		// Device not connected
 	}
 }
-else
-{
-	// Device not connected
-}
-
 ```
